@@ -9,7 +9,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: rustc --test smoke.rs -o /tmp/smoke && /tmp/smoke
+      - name: Compile Rust tests
+        run: rustc --test smoke.rs -o /tmp/smoke
+      - name: Run Rust tests
+        shell: bash
+        run: |
+          if ! /tmp/smoke > "$RUNNER_TEMP/result" 2>&1; then
+            tail -30 "$RUNNER_TEMP/result"
+            python3 - <<'PY'
+          import os, pathlib
+          text = (pathlib.Path(os.environ["RUNNER_TEMP"]) / "result").read_text()[-1600:]
+          print("::error title=Rust test failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))
+          PY
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/result"
