@@ -1,0 +1,15 @@
+name: Rust smoke
+on:
+  push:
+    branches: ['smoke/**']
+permissions:
+  contents: read
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustc --test smoke.rs -o /tmp/smoke && /tmp/smoke
