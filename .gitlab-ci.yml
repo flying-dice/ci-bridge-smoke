@@ -1,1 +1,1 @@
-include: { component: $CI_SERVER_FQDN/flying-dice/github-actions/wait@b9ef57e8162ac5d23661a09fdac993a36408e1a8 }
+include: { component: $CI_SERVER_FQDN/flying-dice/github-actions/wait@1.0.0 }
