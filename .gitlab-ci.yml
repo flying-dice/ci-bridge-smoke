@@ -1,6 +1,6 @@
 workflow:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "trial" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "trial" || $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "smoke/progress") && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
 
 github-actions:
   image: node:22-alpine
@@ -8,6 +8,10 @@ github-actions:
   variables:
     GIT_DEPTH: "0"
   script:
+    - |
+      if [ "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" = "smoke/progress" ]; then
+        exec node wait.mjs "$CI_COMMIT_SHA" "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
+      fi
     - apk add --no-cache git openssh-client
     - |
       set -eu
@@ -33,3 +37,4 @@ github-actions:
       git push "$remote" "$CI_COMMIT_SHA:refs/heads/$branch"
       rm -f "$tmp/key"
       node wait.mjs "$CI_COMMIT_SHA" "$branch"
+
