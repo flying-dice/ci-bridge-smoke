@@ -27,3 +27,5 @@ jobs:
             exit 1
           fi
           cat "$RUNNER_TEMP/result"
+      - name: Simulate a longer integration check
+        run: sleep 35
